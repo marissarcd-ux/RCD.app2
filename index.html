@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Redwood Coast Design Shop Manager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#faf9f6;--card:#ffffff;--ink:#14231c;--muted:#667085;
+  --accent:#2d6a4f;--accent2:#e9f5ec;--accent3:#52b69a;--border:#cfe7da;
+  --danger:#b42318;--warn:#b54708;--blue:#168aad;--good:#1b4332;
+  --purple:#2d6a4f;--pink:#1b4332;--aqua:#52b69a;--sun:#d8a84f;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Nunito',Arial,Helvetica,sans-serif;background:
+  radial-gradient(circle at top left,#e9f5ec 0,#faf9f6 38%,#eef8fb 100%);
+  color:var(--ink)}
+header{background:linear-gradient(135deg,#1b4332,#2d6a4f,#168aad);color:#fff;padding:30px 16px;text-align:center}
+header h1{margin:0 0 6px;font-size:38px;text-shadow:0 2px 4px rgba(0,0,0,.22);font-family:'Baloo 2',cursive;font-weight:800;letter-spacing:.5px}
+header p{margin:0;opacity:.95;font-weight:700}
+main{max-width:1440px;margin:0 auto;padding:14px}
+.nav{display:flex;gap:8px;overflow:auto;padding:10px 0;position:sticky;top:0;background:rgba(255,249,240,.94);backdrop-filter:blur(8px);z-index:5}
+.nav button,.btn{border:1px solid var(--border);background:#fff;color:var(--ink);border-radius:999px;padding:10px 14px;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.nav button.active,.btn.primary{background:linear-gradient(135deg,#2d6a4f,#168aad);color:#fff;border-color:#2d6a4f}
+.btn.sun{background:#fff4cf;border-color:#ffd166}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.card{background:rgba(255,255,255,.94);border:1px solid var(--border);border-radius:18px;padding:14px;box-shadow:0 8px 22px rgba(16,24,40,.07)}
+.metric{font-size:30px;font-weight:900;margin:6px 0}
+.muted{color:var(--muted);font-size:13px}
+h2{margin:8px 0 12px;font-family:'Baloo 2',cursive;font-size:30px;font-weight:800;color:#1b4332}
+h3{margin:6px 0 10px;font-family:'Baloo 2',cursive;font-size:22px;font-weight:700;color:#2d6a4f}
+.section{display:none}.section.active{display:block}
+.form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--border);border-radius:12px;background:#fff;font:inherit}
+textarea{min-height:42px;resize:vertical}
+.full{grid-column:1/-1}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+table{width:100%;border-collapse:separate;border-spacing:0 8px}
+th{text-align:left;color:var(--muted);font-size:12px;padding:0 8px}
+td{background:#fff;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:9px 8px;font-size:14px;vertical-align:top}
+td:first-child{border-left:1px solid var(--border);border-radius:12px 0 0 12px}
+td:last-child{border-right:1px solid var(--border);border-radius:0 12px 12px 0}
+.badge{display:inline-block;padding:5px 9px;border-radius:999px;font-size:12px;font-weight:800;background:var(--accent2);color:var(--accent)}
+.badge.warn{background:#fff3e0;color:var(--warn)}
+.badge.danger{background:#fee4e2;color:var(--danger)}
+.badge.good{background:#dcfae6;color:var(--good)}
+.badge.purple{background:#ede9fe;color:var(--purple)}
+.badge.pink{background:#fce7f6;color:var(--pink)}
+.badge.blue{background:#dbeafe;color:var(--blue)}
+.badge.aqua{background:#cffafe;color:#0e7490}
+.badge.sun{background:#fef3c7;color:#92400e}
+.small{font-size:12px}
+.rowbtn{border:0;border-radius:9px;padding:7px 9px;background:var(--accent2);cursor:pointer;margin:2px;font-weight:700}
+.rowbtn.danger{background:#fee4e2;color:var(--danger)}
+.rowbtn.good{background:#dcfae6;color:var(--good)}
+.searchbar{display:grid;grid-template-columns:1fr auto;gap:10px;margin:10px 0}
+.kanban{display:grid;grid-template-columns:repeat(5,minmax(220px,1fr));gap:12px;overflow:auto}
+.column{background:linear-gradient(180deg,#ffffff,#e9f5ec,#eef8fb);border:1px solid var(--border);border-radius:16px;padding:10px;min-height:220px}
+.ticket{background:#fff;border:1px solid var(--border);border-radius:14px;padding:10px;margin:8px 0;box-shadow:0 2px 8px rgba(16,24,40,.06)}
+.ticket strong{display:block;margin-bottom:4px}
+.print-area{display:none}
+.photo{max-width:54px;max-height:54px;border-radius:10px;border:1px solid var(--border)}
+
+.focus-list{display:grid;gap:8px}
+.focus-item{display:flex;gap:8px;align-items:center;background:linear-gradient(135deg,#e9f5ec,#eef8fb);border:1px solid var(--border);border-radius:14px;padding:9px}
+.focus-item input[type=checkbox]{width:auto;transform:scale(1.2)}
+.quickbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.fab{position:fixed;right:18px;bottom:18px;z-index:20;border:0;border-radius:999px;padding:15px 18px;font-weight:900;color:#fff;background:linear-gradient(135deg,#1b4332,#168aad);box-shadow:0 12px 28px rgba(27,67,50,.28);cursor:pointer}
+.quick-panel{display:none;position:fixed;right:18px;bottom:76px;z-index:21;background:#fff;border:1px solid var(--border);border-radius:18px;padding:12px;box-shadow:0 16px 32px rgba(16,24,40,.18);width:min(320px,calc(100vw - 36px))}
+.quick-panel.open{display:block}
+.checklist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.checklist label{background:#e9f5ec;border:1px solid var(--border);border-radius:10px;padding:6px;font-size:12px}
+.checklist input{width:auto}
+.progress{height:10px;background:#e9f5ec;border-radius:999px;overflow:hidden;border:1px solid #cfe7da}
+.progress span{display:block;height:100%;background:linear-gradient(90deg,#2d6a4f,#168aad)}
+.notice{padding:10px;border-radius:14px;background:#fef2f2;border:1px solid #fecdd3;color:#9f1239;margin:8px 0;font-weight:800}
+.brainbox textarea{min-height:150px;font-size:16px;background:linear-gradient(180deg,#fff,#e9f5ec)}
+
+@media(max-width:1000px){.grid,.form{grid-template-columns:1fr 1fr}.kanban{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.grid,.form{grid-template-columns:1fr}.searchbar{grid-template-columns:1fr}.kanban{grid-template-columns:1fr}}
+@media print{
+  body *{visibility:hidden}
+  .print-area,.print-area *{visibility:visible}
+  .print-area{display:block;position:absolute;left:0;top:0;width:100%;padding:10px;background:white}
+  .label{border:1px solid #000;padding:10px;margin:8px;page-break-inside:avoid;font-family:Arial}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Redwood Coast Design Shop Manager</h1>
+  <p>Rustic, bright, organized, and built for custom apparel production</p>
+</header>
+<main>
+  <div class="nav" id="nav"></div>
+
+  <section id="today" class="section active"></section>
+
+  <section id="dashboard" class="section">
+    <h2>Dashboard</h2>
+    <div class="grid" id="metrics"></div>
+    <div class="grid" style="margin-top:12px">
+      <div class="card"><h3>Low Stock</h3><div id="lowStock"></div></div>
+      <div class="card"><h3>Ready for Pickup</h3><div id="readyPickup"></div></div>
+      <div class="card"><h3>Outstanding Balances</h3><div id="balances"></div></div>
+      <div class="card"><h3>Today’s Production</h3><div id="todayProduction"></div></div>
+    </div>
+  </section>
+
+  <section id="garments" class="section"></section>
+  <section id="dtf" class="section"></section>
+  <section id="htv" class="section"></section>
+  <section id="orders" class="section"></section>
+  <section id="production" class="section"></section>
+  <section id="customers" class="section"></section>
+  <section id="artwork" class="section"></section>
+  <section id="teamstores" class="section"></section>
+  <section id="suppliers" class="section"></section>
+  <section id="approvals" class="section"></section>
+  <section id="braindump" class="section"></section>
+  <section id="reports" class="section"></section>
+  <section id="settings" class="section"></section>
+</main>
+<div class="print-area" id="printArea"></div>
+
+<button class="fab" onclick="toggleQuickPanel()">+ Quick Add</button>
+<div class="quick-panel" id="quickPanel">
+  <h3>Quick Add</h3>
+  <div class="actions">
+    <button class="btn primary" onclick="showTab('orders');toggleQuickPanel()">New Order</button>
+    <button class="btn" onclick="showTab('customers');toggleQuickPanel()">New Customer</button>
+    <button class="btn" onclick="showTab('garments');toggleQuickPanel()">Garments</button>
+    <button class="btn" onclick="showTab('dtf');toggleQuickPanel()">DTF</button>
+    <button class="btn" onclick="showTab('htv');toggleQuickPanel()">HTV</button>
+    <button class="btn sun" onclick="showTab('braindump');toggleQuickPanel()">Brain Dump</button>
+  </div>
+</div>
+
+
+<script>
+const TABS=[
+ ['today','Today'],['dashboard','Dashboard'],['garments','Garments'],['dtf','DTF Transfers'],['htv','HTV'],
+ ['orders','Orders'],['production','Production Queue'],['customers','Customers'],['artwork','Artwork'],
+ ['teamstores','Team Stores'],['suppliers','Suppliers'],['approvals','Approvals'],['braindump','Brain Dump'],['reports','Reports'],['settings','Backup']
+];
+const statuses=['New','Waiting for Garments','Waiting for Transfers','Waiting for HTV','Ready to Press','Pressing Today','Quality Check','Ready for Pickup','Completed','Picked Up'];
+let db=JSON.parse(localStorage.getItem('rcdShopManagerV2')||'{}');
+const defaults={garments:[],dtf:[],htv:[],orders:[],customers:[],artwork:[],teamstores:[],suppliers:[],approvals:[],focus:[],brainDump:''};
+db={...defaults,...db};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const save=()=>{localStorage.setItem('rcdShopManagerV2',JSON.stringify(db));renderAll();}
+const money=n=>'$'+(Number(n||0)).toFixed(2);
+const num=n=>Number(n||0);
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+document.getElementById('nav').innerHTML=TABS.map(([id,name])=>`<button onclick="showTab('${id}')" id="tab-${id}">${name}</button>`).join('');
+function showTab(id){
+ document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.getElementById('tab-'+id).classList.add('active');
+ renderAll(false);
+}
+showTab('today');
+
+function photoInput(name){return `<input type="file" accept="image/*" onchange="toPhoto(this,'${name}')"><input type="hidden" name="${name}">`;}
+function toPhoto(input,name){
+ const f=input.files[0]; if(!f) return;
+ const r=new FileReader(); r.onload=()=>input.parentElement.querySelector(`[name="${name}"]`).value=r.result; r.readAsDataURL(f);
+}
+function formData(form){return Object.fromEntries(new FormData(form).entries());}
+function del(col,id){if(confirm('Delete this item?')){db[col]=db[col].filter(x=>x.id!==id);save();}}
+function changeQty(col,id,delta){const item=db[col].find(x=>x.id===id); if(item){item.qty=Math.max(0,num(item.qty)+delta);save();}}
+
+function renderInventory(sectionId,col,title,fields){
+ const sec=document.getElementById(sectionId);
+ sec.innerHTML=`<h2>${title}</h2>
+ <div class="card">
+  <form class="form" onsubmit="addItem(event,'${col}')">
+   ${fields.map(f=>fieldHtml(f)).join('')}
+   <div class="full actions"><button class="btn primary">Add ${title.slice(0,-1)}</button><button type="button" class="btn sun" onclick="scanBarcode('${col}')">Scan Barcode</button></div>
+  </form>
+ </div>
+ <div class="searchbar"><input placeholder="Search ${title}..." oninput="renderTable('${col}',this.value)"><button class="btn" onclick="exportCSV('${col}')">Export CSV</button></div>
+ <div id="${col}Table"></div>`;
+ renderTable(col,'');
+}
+function fieldHtml(f){
+ if(f.type==='select') return `<label>${f.label}<select name="${f.name}">${f.options.map(o=>`<option>${o}</option>`).join('')}</select></label>`;
+ if(f.type==='photo') return `<label>${f.label}${photoInput(f.name)}</label>`;
+ if(f.type==='textarea') return `<label class="full">${f.label}<textarea name="${f.name}"></textarea></label>`;
+ return `<label>${f.label}<input name="${f.name}" type="${f.type||'text'}" ${f.step?`step="${f.step}"`:''}></label>`;
+}
+function addItem(e,col){
+ e.preventDefault(); const data=formData(e.target); data.id=uid(); db[col].push(data); e.target.reset(); save();
+}
+function renderTable(col,q=''){
+ const box=document.getElementById(col+'Table'); if(!box) return;
+ const rows=db[col].filter(x=>JSON.stringify(x).toLowerCase().includes(q.toLowerCase()));
+ if(!rows.length){box.innerHTML='<div class="card muted">No items yet.</div>';return;}
+ const keys=[...new Set(rows.flatMap(Object.keys))].filter(k=>k!=='id'&&k!=='photo');
+ box.innerHTML=`<table><thead><tr>${keys.map(k=>`<th>${k}</th>`).join('')}<th>Photo</th><th>Actions</th></tr></thead><tbody>
+ ${rows.map(x=>`<tr>${keys.map(k=>`<td>${esc(x[k])}</td>`).join('')}<td>${x.photo?`<img class="photo" src="${x.photo}">`:''}</td>
+ <td><button class="rowbtn" onclick="changeQty('${col}','${x.id}',-1)">-1</button><button class="rowbtn good" onclick="changeQty('${col}','${x.id}',1)">+1</button><button class="rowbtn danger" onclick="del('${col}','${x.id}')">Delete</button></td></tr>`).join('')}
+ </tbody></table>`;
+}
+
+
+function statusProgress(status){
+ const i=Math.max(0,statuses.indexOf(status));
+ return Math.round((i/(statuses.length-1))*100);
+}
+function orderMissingPieces(o){
+ const missing=[];
+ if(!o.customer) missing.push('customer');
+ if(!o.item) missing.push('item');
+ if(!(o.sizeBreakdown||o.size)) missing.push('size/qty');
+ if(!o.transfer) missing.push('transfer/design');
+ if(!o.paid || num(o.paid)<=0) missing.push('deposit/payment');
+ const approved=db.approvals.some(a=>String(a.customer||'').toLowerCase()===String(o.customer||'').toLowerCase() && a.status==='Approved');
+ if(!approved) missing.push('artwork approval');
+ return missing;
+}
+function checklistValue(o,key){return (o.checklist||'').split(',').includes(key)}
+function toggleChecklist(id,key,checked){
+ const o=db.orders.find(x=>x.id===id); if(!o)return;
+ let set=new Set((o.checklist||'').split(',').filter(Boolean));
+ checked?set.add(key):set.delete(key);
+ o.checklist=[...set].join(',');
+ save();
+}
+function checklistHtml(o){
+ const items=[['garmentsOrdered','Garments ordered'],['garmentsReceived','Garments received'],['transfersReady','Transfers ready'],['pressed','Pressed'],['qc','Quality checked'],['notified','Customer notified'],['paid','Paid'],['pickedUp','Picked up']];
+ return `<div class="checklist">${items.map(([k,l])=>`<label><input type="checkbox" ${checklistValue(o,k)?'checked':''} onchange="toggleChecklist('${o.id}','${k}',this.checked)"> ${l}</label>`).join('')}</div>`;
+}
+function addFocus(e){
+ e.preventDefault();
+ const data=formData(e.target);
+ if(!data.text.trim()) return;
+ db.focus.push({id:uid(),text:data.text.trim(),done:false});
+ e.target.reset(); save();
+}
+function toggleFocus(id,done){const f=db.focus.find(x=>x.id===id); if(f){f.done=done;save();}}
+function deleteFocus(id){db.focus=db.focus.filter(x=>x.id!==id);save();}
+function saveBrainDump(v){db.brainDump=v;localStorage.setItem('rcdShopManagerV2',JSON.stringify(db));}
+function renderToday(){
+ const dueSoon=db.orders.filter(o=>!['Completed','Picked Up'].includes(o.status)).sort((a,b)=>String(a.due||'9999').localeCompare(String(b.due||'9999'))).slice(0,8);
+ const waiting=db.orders.filter(o=>String(o.status||'').includes('Waiting')).slice(0,8);
+ const ready=db.orders.filter(o=>['Ready to Press','Pressing Today','Ready for Pickup'].includes(o.status)).slice(0,8);
+ document.getElementById('today').innerHTML=`<h2>Today’s Focus</h2>
+ <div class="quickbar">
+  <button class="btn primary" onclick="showTab('orders')">+ New Order</button>
+  <button class="btn" onclick="showTab('garments')">+ Add Garments</button>
+  <button class="btn" onclick="showTab('dtf')">+ Add DTF</button>
+  <button class="btn sun" onclick="showTab('braindump')">Brain Dump</button>
+ </div>
+ <div class="grid">
+  <div class="card"><h3>Must-Do List</h3><form class="searchbar" onsubmit="addFocus(event)"><input name="text" placeholder="Add a quick task..."><button class="btn primary">Add</button></form><div class="focus-list">${db.focus.length?db.focus.map(f=>`<div class="focus-item"><input type="checkbox" ${f.done?'checked':''} onchange="toggleFocus('${f.id}',this.checked)"><span style="${f.done?'text-decoration:line-through;color:#98a2b3':''}">${esc(f.text)}</span><button class="rowbtn danger" onclick="deleteFocus('${f.id}')">x</button></div>`).join(''):'<p class="muted">Add the 3–5 things you cannot forget today.</p>'}</div></div>
+  <div class="card"><h3>Due Soon</h3>${dueSoon.length?dueSoon.map(o=>`<p><span class="badge pink">${esc(o.due||'No date')}</span> ${esc(o.customer)} — ${esc(o.item)}</p>`).join(''):'<p class="muted">No open dated orders.</p>'}</div>
+  <div class="card"><h3>Ready / Pickup</h3>${ready.length?ready.map(o=>`<p><span class="badge aqua">${esc(o.status)}</span> ${esc(o.customer)} — ${esc(o.item)}</p>`).join(''):'<p class="muted">Nothing ready right now.</p>'}</div>
+  <div class="card"><h3>Waiting on Pieces</h3>${waiting.length?waiting.map(o=>`<p><span class="badge warn">${esc(o.status)}</span> ${esc(o.customer)} — ${esc(o.item)}</p>`).join(''):'<p class="muted">No waiting orders.</p>'}</div>
+ </div>`;
+}
+function renderBrainDump(){
+ document.getElementById('braindump').innerHTML=`<h2>Brain Dump</h2><div class="card brainbox">
+  <p class="muted">Drop random thoughts here so they stop floating around in your head. Turn them into orders, tasks, or supply purchases later.</p>
+  <textarea oninput="saveBrainDump(this.value)" placeholder="Need to order royal blue youth hoodies...&#10;Ask Sarah about glitter...&#10;Make softball mockup...">${esc(db.brainDump||'')}</textarea>
+ </div>`;
+}
+function toggleQuickPanel(){document.getElementById('quickPanel').classList.toggle('open')}
+
+function renderOrders(){
+ const sec=document.getElementById('orders');
+ sec.innerHTML=`<h2>Orders</h2><div class="card"><form class="form" onsubmit="addOrder(event)">
+  ${fieldHtml({label:'Customer / Team',name:'customer'})}
+  ${fieldHtml({label:'Item / Job',name:'item'})}
+  ${fieldHtml({label:'Garment SKU / Barcode',name:'garmentSku'})}
+  ${fieldHtml({label:'Transfer Design',name:'transfer'})}
+  ${fieldHtml({label:'Color',name:'color'})}
+  ${fieldHtml({label:'Size',name:'size'})}
+  ${fieldHtml({label:'Quantity',name:'qty',type:'number'})}
+  ${fieldHtml({label:'Due Date',name:'due',type:'date'})}
+  ${fieldHtml({label:'Status',name:'status',type:'select',options:statuses})}
+  ${fieldHtml({label:'Price Charged',name:'price',type:'number',step:'.01'})}
+  ${fieldHtml({label:'Garment Cost',name:'garmentCost',type:'number',step:'.01'})}
+  ${fieldHtml({label:'Transfer Cost',name:'transferCost',type:'number',step:'.01'})}
+  ${fieldHtml({label:'Labor Cost',name:'laborCost',type:'number',step:'.01'})}
+  ${fieldHtml({label:'Shipping / Other Cost',name:'otherCost',type:'number',step:'.01'})}
+  ${fieldHtml({label:'Deposit Paid',name:'paid',type:'number',step:'.01'})}
+  ${fieldHtml({label:'Notes',name:'notes',type:'textarea'})}
+  <div class="full actions"><button class="btn primary">Add Order</button><button type="button" class="btn sun" onclick="printOpenOrders()">Print Open Orders</button></div>
+ </form></div><div class="searchbar"><input placeholder="Search orders..." oninput="renderOrderTable(this.value)"><button class="btn" onclick="exportCSV('orders')">Export CSV</button></div><div id="ordersTable"></div>`;
+ renderOrderTable('');
+}
+function addOrder(e){e.preventDefault();const o=formData(e.target);o.id=uid();db.orders.push(o); e.target.reset(); save();}
+function totalCost(o){return num(o.garmentCost)+num(o.transferCost)+num(o.laborCost)+num(o.otherCost)}
+function profit(o){return num(o.price)-totalCost(o)}
+function balance(o){return num(o.price)-num(o.paid)}
+function renderOrderTable(q=''){
+ const rows=db.orders.filter(x=>JSON.stringify(x).toLowerCase().includes(q.toLowerCase()));
+ const box=document.getElementById('ordersTable'); if(!box) return;
+ if(!rows.length){box.innerHTML='<div class="card muted">No orders yet.</div>';return;}
+ box.innerHTML=`<table><thead><tr><th>Customer</th><th>Item</th><th>Details</th><th>Status</th><th>Due</th><th>Price</th><th>Profit</th><th>Balance</th><th>Actions</th></tr></thead><tbody>
+ ${rows.map(o=>`<tr><td>${esc(o.customer)}</td><td>${esc(o.item)}</td><td>${esc(o.color)} ${esc(o.size)} × ${esc(o.qty)}<br>${renderSizeBreakdown(o)}<span class="muted">${esc(o.transfer)}</span><div class="progress"><span style="width:${statusProgress(o.status)}%"></span></div>${orderMissingPieces(o).length?`<div class="notice">Missing: ${orderMissingPieces(o).join(', ')}</div>`:''}${checklistHtml(o)}</td><td>${statusSelect(o)}</td><td>${esc(o.due)}</td><td>${money(o.price)}</td><td>${money(profit(o))}</td><td>${money(balance(o))}</td><td><button class="rowbtn" onclick="printOrder('${o.id}')">Order Label</button><button class="rowbtn" onclick="printItemLabels('${o.id}')">Item Labels</button><button class="rowbtn good" onclick="completeOrder('${o.id}')">Complete + Deduct</button><button class="rowbtn danger" onclick="del('orders','${o.id}')">Delete</button></td></tr>`).join('')}
+ </tbody></table>`;
+}
+function statusSelect(o){return `<select onchange="db.orders.find(x=>x.id==='${o.id}').status=this.value;save()">${statuses.map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}</select>`}
+function completeOrder(id){const o=db.orders.find(x=>x.id===id); if(!o)return; o.status='Completed'; deductInventory(o); save();}
+function deductInventory(o){
+ const g=db.garments.find(x=>(x.barcode&&x.barcode===o.garmentSku)||(`${x.brand} ${x.style} ${x.color} ${x.size}`.toLowerCase().includes(`${o.color} ${o.size}`.toLowerCase())));
+ if(g) g.qty=Math.max(0,num(g.qty)-num(o.qty));
+ const d=db.dtf.find(x=>String(x.design||'').toLowerCase().includes(String(o.transfer||'').toLowerCase()) && (!o.size||x.size===o.size));
+ if(d) d.qty=Math.max(0,num(d.qty)-num(o.qty));
+}
+
+function renderProduction(){
+ const sec=document.getElementById('production');
+ sec.innerHTML=`<h2>Production Queue</h2><div class="kanban">${statuses.filter(s=>!['Picked Up'].includes(s)).map(s=>`<div class="column"><h3>${s}</h3>${db.orders.filter(o=>o.status===s).map(o=>`<div class="ticket"><strong>${esc(o.customer)}</strong>${esc(o.item)}<br>${esc(o.color)} ${esc(o.size)} × ${esc(o.qty)}<br><span class="muted">Due: ${esc(o.due||'')}</span><div class="actions"><button class="rowbtn" onclick="moveOrder('${o.id}',1)">Next</button><button class="rowbtn" onclick="printOrder('${o.id}')">Print</button></div></div>`).join('')||'<div class="muted small">Nothing here.</div>'}</div>`).join('')}</div>`;
+}
+function moveOrder(id,dir){const o=db.orders.find(x=>x.id===id);let i=statuses.indexOf(o.status);o.status=statuses[Math.max(0,Math.min(statuses.length-1,i+dir))];save();}
+
+function renderSimple(sectionId,col,title,fields){
+ const sec=document.getElementById(sectionId);
+ sec.innerHTML=`<h2>${title}</h2><div class="card"><form class="form" onsubmit="addItem(event,'${col}')">${fields.map(fieldHtml).join('')}<div class="full actions"><button class="btn primary">Add ${title.slice(0,-1)}</button></div></form></div><div class="searchbar"><input placeholder="Search ${title}..." oninput="renderTable('${col}',this.value)"><button class="btn" onclick="exportCSV('${col}')">Export CSV</button></div><div id="${col}Table"></div>`;
+ renderTable(col,'');
+}
+
+function renderReports(){
+ const rev=db.orders.reduce((a,o)=>a+num(o.price),0), cost=db.orders.reduce((a,o)=>a+totalCost(o),0);
+ const completed=db.orders.filter(o=>['Completed','Picked Up'].includes(o.status)).length;
+ const avg=db.orders.length?rev/db.orders.length:0;
+ document.getElementById('reports').innerHTML=`<h2>Reports</h2><div class="grid">
+  <div class="card"><div class="muted">Revenue</div><div class="metric">${money(rev)}</div></div>
+  <div class="card"><div class="muted">Costs</div><div class="metric">${money(cost)}</div></div>
+  <div class="card"><div class="muted">Profit</div><div class="metric">${money(rev-cost)}</div></div>
+  <div class="card"><div class="muted">Average Order</div><div class="metric">${money(avg)}</div></div>
+ </div><div class="card" style="margin-top:12px"><h3>Business Snapshot</h3>
+ <p>Completed orders: <b>${completed}</b></p>
+ <p>Open orders: <b>${db.orders.length-completed}</b></p>
+ <p>Best use: review this weekly to see which teams, products, and jobs are making the most money.</p></div>`;
+}
+function renderSettings(){
+ document.getElementById('settings').innerHTML=`<h2>Backup & Data</h2><div class="card"><div class="actions">
+ <button class="btn primary" onclick="backupJSON()">Download Backup</button>
+ <label class="btn sun">Import Backup<input type="file" accept=".json" style="display:none" onchange="importJSON(this)"></label>
+ <button class="btn" onclick="exportAllCSV()">Export All CSV</button>
+ <button class="btn" onclick="window.print()">Print Current Page</button>
+ <button class="btn" onclick="if(confirm('Clear all app data?')){localStorage.removeItem('rcdShopManagerV2');location.reload()}">Clear All Data</button>
+ </div><p class="muted">Your data saves on this device/browser using local storage. Use backups often.</p></div>`;
+}
+function backupJSON(){download('rcd-shop-backup.json',JSON.stringify(db,null,2),'application/json')}
+function importJSON(input){const f=input.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{db=JSON.parse(r.result);save()};r.readAsText(f)}
+function exportCSV(col){const rows=db[col]; if(!rows.length)return alert('No data to export.'); const keys=[...new Set(rows.flatMap(Object.keys))]; const csv=[keys.join(','),...rows.map(r=>keys.map(k=>`"${String(r[k]??'').replaceAll('"','""')}"`).join(','))].join('\n'); download(col+'.csv',csv,'text/csv')}
+function exportAllCSV(){Object.keys(defaults).forEach(exportCSV)}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
+
+function printOrder(id){const o=db.orders.find(x=>x.id===id); if(!o)return; document.getElementById('printArea').innerHTML=`<div class="label"><h2>ORDER LABEL</h2><h3>${esc(o.customer)}</h3><p><b>${esc(o.item)}</b></p><p>${esc(o.color)} ${esc(o.size)} × ${esc(o.qty)}</p><p>Transfer: ${esc(o.transfer)}</p><p>Due: ${esc(o.due||'')}</p><p>Status: ${esc(o.status)}</p><p>Notes: ${esc(o.notes||'')}</p></div>`; window.print();}
+function printItemLabels(id){const o=db.orders.find(x=>x.id===id); if(!o)return; let labels=''; for(let i=1;i<=num(o.qty);i++) labels+=`<div class="label"><h3>${esc(o.customer)}</h3><p>${esc(o.item)}</p><p><b>${esc(o.color)} ${esc(o.size)}</b></p><p>${i} of ${esc(o.qty)}</p><p>${esc(o.transfer)}</p></div>`; document.getElementById('printArea').innerHTML=labels; window.print();}
+function printOpenOrders(){document.getElementById('printArea').innerHTML=db.orders.filter(o=>!['Completed','Picked Up'].includes(o.status)).map(o=>`<div class="label"><h3>${esc(o.customer)}</h3><p>${esc(o.item)} — ${esc(o.color)} ${esc(o.size)} × ${esc(o.qty)}</p><p>${esc(o.status)} | Due ${esc(o.due||'')}</p></div>`).join('');window.print();}
+function scanBarcode(col){let code=prompt('Scan or type barcode/SKU:'); if(!code)return; alert('Barcode captured. Add it in the Barcode/SKU field: '+code);}
+
+function renderDashboard(){
+ const garmentQty=db.garments.reduce((a,x)=>a+num(x.qty),0), dtfQty=db.dtf.reduce((a,x)=>a+num(x.qty),0), htvYards=db.htv.reduce((a,x)=>a+num(x.yards),0);
+ const open=db.orders.filter(o=>!['Completed','Picked Up'].includes(o.status)).length, ready=db.orders.filter(o=>o.status==='Ready for Pickup').length;
+ const rev=db.orders.reduce((a,o)=>a+num(o.price),0), prof=db.orders.reduce((a,o)=>a+profit(o),0);
+ document.getElementById('metrics').innerHTML=[
+  ['Garments',garmentQty,'Total pieces on hand','good'],['DTF Transfers',dtfQty,'Transfers available','pink'],['HTV Yards',htvYards.toFixed(1),'Yards remaining','aqua'],['Open Orders',open,'Jobs in progress','sun'],
+  ['Ready Pickup',ready,'Orders ready','purple'],['Revenue',money(rev),'All orders','blue'],['Profit',money(prof),'Estimated','good'],['Customers',db.customers.length,'Saved profiles','pink']
+ ].map(m=>`<div class="card"><span class="badge ${m[3]}">${m[0]}</span><div class="metric">${m[1]}</div><div class="muted">${m[2]}</div></div>`).join('');
+ const lows=[...db.garments.filter(x=>num(x.qty)<=num(x.reorder)),...db.dtf.filter(x=>num(x.qty)<=num(x.reorder)),...db.htv.filter(x=>num(x.yards)<=num(x.lowYards))];
+ document.getElementById('lowStock').innerHTML=lows.length?lows.slice(0,8).map(x=>`<p><span class="badge danger">Low</span> ${esc(x.brand||x.design||x.color||x.type)} ${esc(x.size||'')}</p>`).join(''):'<p class="muted">Nothing is low right now.</p>';
+ document.getElementById('readyPickup').innerHTML=db.orders.filter(o=>o.status==='Ready for Pickup').map(o=>`<p>${esc(o.customer)} — ${esc(o.item)}</p>`).join('')||'<p class="muted">No pickup orders.</p>';
+ document.getElementById('balances').innerHTML=db.orders.filter(o=>balance(o)>0).slice(0,8).map(o=>`<p>${esc(o.customer)}: <b>${money(balance(o))}</b></p>`).join('')||'<p class="muted">No balances due.</p>';
+ document.getElementById('todayProduction').innerHTML=db.orders.filter(o=>o.status==='Pressing Today'||o.status==='Ready to Press').slice(0,8).map(o=>`<p>${esc(o.customer)} — ${esc(o.color)} ${esc(o.size)} × ${esc(o.qty)}</p>`).join('')||'<p class="muted">Nothing marked for today.</p>';
+}
+function renderAll(reset=true){
+ renderToday(); renderBrainDump();
+ renderDashboard();
+ renderInventory('garments','garments','Garments',[
+  {label:'Type',name:'type',type:'select',options:['T-Shirt','Hoodie','Crewneck','Tank','Youth Shirt','Other']},{label:'Brand',name:'brand'},{label:'Style',name:'style'},{label:'Color',name:'color'},
+  {label:'Size',name:'size'},{label:'Quantity',name:'qty',type:'number'},{label:'Cost Each',name:'cost',type:'number',step:'.01'},{label:'Location',name:'location'},
+  {label:'Reorder Alert Qty',name:'reorder',type:'number'},{label:'Barcode/SKU',name:'barcode'},{label:'Photo',name:'photo',type:'photo'},{label:'Notes',name:'notes',type:'textarea'}
+ ]);
+ renderInventory('dtf','dtf','DTF Transfers',[
+  {label:'Design Name',name:'design'},{label:'Team / Customer',name:'team'},{label:'Size',name:'size'},{label:'Quantity',name:'qty',type:'number'},
+  {label:'Cost Each',name:'cost',type:'number',step:'.01'},{label:'Location',name:'location'},{label:'Reorder Alert Qty',name:'reorder',type:'number'},{label:'Barcode/SKU',name:'barcode'},
+  {label:'Photo',name:'photo',type:'photo'},{label:'Notes',name:'notes',type:'textarea'}
+ ]);
+ renderInventory('htv','htv','HTV',[
+  {label:'Type / Material',name:'type'},{label:'Color',name:'color'},{label:'Width',name:'width'},{label:'Yards Remaining',name:'yards',type:'number',step:'.01'},
+  {label:'Low Yard Alert',name:'lowYards',type:'number',step:'.01'},{label:'Supplier',name:'supplier'},{label:'Location',name:'location'},{label:'Photo',name:'photo',type:'photo'},{label:'Notes',name:'notes',type:'textarea'}
+ ]);
+ renderOrders(); renderProduction();
+ renderSimple('customers','customers','Customers',[
+  {label:'Name / Team',name:'name'},{label:'Contact Person',name:'contact'},{label:'Phone',name:'phone'},{label:'Email',name:'email'},
+  {label:'Preferences',name:'preferences'},{label:'Balance Notes',name:'balance'},{label:'Notes',name:'notes',type:'textarea'}
+ ]);
+ renderSimple('artwork','artwork','Artwork Library',[
+  {label:'Design Name',name:'design'},{label:'Team / School',name:'team'},{label:'Sport / Category',name:'category'},{label:'File Type',name:'fileType',type:'select',options:['PNG','SVG','Mockup','DTF Gang Sheet','Other']},
+  {label:'File Link / Location',name:'link'},{label:'Tags',name:'tags'},{label:'Preview Photo',name:'photo',type:'photo'},{label:'Notes',name:'notes',type:'textarea'}
+ ]);
+ renderSimple('teamstores','teamstores','Team Stores',[
+  {label:'Team / Store Name',name:'team'},{label:'Organizer',name:'organizer'},{label:'Open Date',name:'open',type:'date'},{label:'Close Date',name:'close',type:'date'},
+  {label:'Revenue',name:'revenue',type:'number',step:'.01'},{label:'Profit',name:'profit',type:'number',step:'.01'},{label:'Organizer Payout',name:'payout',type:'number',step:'.01'},{label:'Status',name:'status',type:'select',options:['Planning','Open','Closed','Ordered','In Production','Delivered']},{label:'Notes',name:'notes',type:'textarea'}
+ ]);
+ renderSimple('suppliers','suppliers','Suppliers / Purchase Orders',[
+  {label:'Supplier',name:'supplier'},{label:'Item Ordered',name:'item'},{label:'Quantity',name:'qty',type:'number'},{label:'Cost',name:'cost',type:'number',step:'.01'},
+  {label:'Order Date',name:'date',type:'date'},{label:'Tracking',name:'tracking'},{label:'Status',name:'status',type:'select',options:['Need to Order','Ordered','Shipped','Received']},{label:'Notes',name:'notes',type:'textarea'}
+ ]);
+ renderSimple('approvals','approvals','Design Approvals',[
+  {label:'Customer / Team',name:'customer'},{label:'Design Name',name:'design'},{label:'Mockup Link',name:'link'},{label:'Status',name:'status',type:'select',options:['Needs Approval','Approved','Changes Requested']},
+  {label:'Approved By',name:'approvedBy'},{label:'Approval Date',name:'date',type:'date'},{label:'Preview Photo',name:'photo',type:'photo'},{label:'Notes / Requested Changes',name:'notes',type:'textarea'}
+ ]);
+ renderReports(); renderSettings();
+}
+renderAll();
+</script>
+</body>
+</html>
